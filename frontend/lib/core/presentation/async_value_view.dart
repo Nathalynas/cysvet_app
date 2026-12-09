@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../network/api_error.dart';
+import 'package:cysvet_app/core/widgets/app_button.dart';
 
 class AsyncValueView<T> extends StatelessWidget {
   const AsyncValueView({
@@ -81,10 +82,10 @@ class _ErrorState extends StatelessWidget {
               Text(message, textAlign: TextAlign.center),
               if (onRetry != null) ...[
                 const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: onRetry,
+                AppButton(
+                  text: 'Tentar novamente',
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Tentar novamente'),
+                  onPressed: onRetry,
                 ),
               ],
             ],

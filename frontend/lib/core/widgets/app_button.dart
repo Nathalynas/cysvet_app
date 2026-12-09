@@ -36,6 +36,7 @@ class AppButton extends StatelessWidget {
     this.expanded = false,
     this.child,
     this.shadow = true,
+    this.ghost = false,
   });
 
   final String? text;
@@ -60,6 +61,12 @@ class AppButton extends StatelessWidget {
   final bool expanded;
   final Widget? child;
   final bool shadow;
+
+  /// Botão secundário sem fundo nem borda (só texto e/ou ícone), com o
+  /// mesmo formato arredondado e hover dos outros botões.
+  final bool ghost;
+
+  bool get _outlined => outlined || ghost;
 
   bool get _isEnabled {
     return !loading && !disabled && onPressed != null;
@@ -86,7 +93,7 @@ class AppButton extends StatelessWidget {
     final button = SizedBox(
       width: effectiveWidth,
       height: effectiveHeight,
-      child: outlined
+      child: _outlined
           ? OutlinedButton(
               onPressed: _isEnabled ? onPressed : null,
               style: _buttonStyle(context: context, isIconOnly: _isIconOnly),
@@ -99,7 +106,7 @@ class AppButton extends StatelessWidget {
             ),
     );
 
-    final buttonWithShadow = shadow
+    final buttonWithShadow = shadow && !ghost
         ? DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(borderRadius),
@@ -132,11 +139,17 @@ class AppButton extends StatelessWidget {
     final effectiveColor = color ?? AppTheme.primary1For(theme.brightness);
 
     final effectiveTextColor =
-        textColor ?? (outlined ? effectiveColor : Colors.white);
+        textColor ?? (_outlined ? effectiveColor : Colors.white);
 
-    final effectiveBorderColor = borderColor ?? effectiveColor;
+    final effectiveBorderColor =
+        borderColor ?? (ghost ? Colors.transparent : effectiveColor);
     final effectiveBackgroundColor =
-        backgroundColor ?? (outlined ? colorScheme.surface : effectiveColor);
+        backgroundColor ??
+        (ghost
+            ? Colors.transparent
+            : outlined
+            ? colorScheme.surface
+            : effectiveColor);
 
     final disabledBackgroundColor = colorScheme.onSurface.withValues(
       alpha: 0.12,
@@ -165,8 +178,8 @@ class AppButton extends StatelessWidget {
 
       backgroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
-          return outlined
-              ? backgroundColor ?? colorScheme.surface
+          return _outlined
+              ? effectiveBackgroundColor
               : disabledBackgroundColor;
         }
 
@@ -187,13 +200,13 @@ class AppButton extends StatelessWidget {
         }
 
         if (states.contains(WidgetState.pressed)) {
-          return outlined
+          return _outlined
               ? effectiveColor.withValues(alpha: 0.10)
               : Colors.white.withValues(alpha: 0.14);
         }
 
         if (states.contains(WidgetState.hovered)) {
-          return outlined
+          return _outlined
               ? effectiveColor.withValues(alpha: 0.05)
               : Colors.white.withValues(alpha: 0.08);
         }
@@ -202,11 +215,15 @@ class AppButton extends StatelessWidget {
       }),
 
       side: WidgetStateProperty.resolveWith((states) {
+        if (ghost && borderColor == null) {
+          return BorderSide.none;
+        }
+
         final effectiveSideColor = states.contains(WidgetState.disabled)
             ? colorScheme.outline.withValues(alpha: 0.45)
             : effectiveBorderColor;
 
-        if (outlined) {
+        if (_outlined) {
           return BorderSide(color: effectiveSideColor, width: 1);
         }
 
@@ -309,7 +326,7 @@ class AppButton extends StatelessWidget {
         color ?? AppTheme.primary1For(Theme.of(context).brightness);
 
     final effectiveTextColor =
-        textColor ?? (outlined ? effectiveColor : Colors.white);
+        textColor ?? (_outlined ? effectiveColor : Colors.white);
 
     final disabledForegroundColor = colorScheme.onSurface.withValues(
       alpha: 0.38,

@@ -1,5 +1,6 @@
 import 'package:cysvet_app/core/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:cysvet_app/core/widgets/app_button.dart';
 
 class AppTableColumn<T> {
   const AppTableColumn({
@@ -209,17 +210,19 @@ class _AppTableGridState<T> extends State<_AppTableGrid<T>> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  TextButton(
+                  AppButton(
+                    text: 'Mostrar mais ${hidden < step ? hidden : step}',
+                    ghost: true,
+                    height: 36,
                     onPressed: () =>
                         setState(() => _visibleCount = rows.length + step),
-                    child: Text(
-                      'Mostrar mais ${hidden < step ? hidden : step}',
-                    ),
                   ),
-                  TextButton(
+                  AppButton(
+                    text: 'Mostrar todos',
+                    ghost: true,
+                    height: 36,
                     onPressed: () =>
                         setState(() => _visibleCount = allRows.length),
-                    child: const Text('Mostrar todos'),
                   ),
                 ],
               ),

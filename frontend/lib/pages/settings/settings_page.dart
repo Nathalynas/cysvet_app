@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cysvet_app/app/app_shell.dart';
 import 'package:cysvet_app/app/theme.dart';
-import 'package:cysvet_app/core/network/api_error.dart';
+import 'package:cysvet_app/core/presentation/app_scaffold_messenger.dart';
 import 'package:cysvet_app/core/widgets/app_button.dart';
 import 'package:cysvet_app/core/widgets/app_card.dart';
 import 'package:cysvet_app/core/widgets/app_dropdown.dart';
@@ -149,12 +149,8 @@ class _ConfiguracoesPageState extends ConsumerState<ConfiguracoesPage> {
                               return;
                             }
 
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Empresa ativa atualizada para esta sessão.',
-                                ),
-                              ),
+                            showAppSuccess(
+                              'Empresa ativa atualizada para esta sessão.',
                             );
                           },
                         ),
@@ -409,9 +405,7 @@ class _ConfiguracoesPageState extends ConsumerState<ConfiguracoesPage> {
 
       setState(() => _isSavingCompany = false);
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(describeError(error))));
+      showAppError(error);
     }
   }
 
@@ -427,9 +421,7 @@ class _ConfiguracoesPageState extends ConsumerState<ConfiguracoesPage> {
   }
 
   void _showSessionUpdateMessage(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    showAppSuccess(message);
   }
 
   String? _validateRequired(String? value) {

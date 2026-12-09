@@ -164,7 +164,7 @@ void main() {
 
     expect(find.text('Editar animal 103'), findsOneWidget);
     // "Descarte" não é atalho: "Outras situações" já abre com ela marcada.
-    expect(find.widgetWithText(FilledButton, 'Descarte'), findsOneWidget);
+    expect(find.widgetWithText(ElevatedButton, 'Descarte'), findsOneWidget);
     final dry = tester.widget<ChoiceChip>(
       find.widgetWithText(ChoiceChip, 'Seca'),
     );

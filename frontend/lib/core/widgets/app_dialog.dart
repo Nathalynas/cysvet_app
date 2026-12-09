@@ -309,11 +309,14 @@ class _DialogHeader extends StatelessWidget {
               children: [
                 const SizedBox(width: 8),
                 if (showCloseButton) ...[
-                  IconButton(
-                    tooltip: 'Voltar',
-                    color: colorScheme.onPrimary,
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () => Navigator.of(context).maybePop(),
+                  Tooltip(
+                    message: 'Voltar',
+                    child: AppButton(
+                      ghost: true,
+                      color: colorScheme.onPrimary,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: const Icon(Icons.arrow_back),
+                    ),
                   ),
                 ] else
                   const SizedBox(width: 56),
@@ -398,22 +401,15 @@ class _CloseDialogButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: 40,
-      child: IconButton(
-        tooltip: 'Fechar',
-        mouseCursor: SystemMouseCursors.click,
-        style: IconButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          foregroundColor: colorScheme.primary,
-          fixedSize: const Size.square(40),
-          minimumSize: const Size.square(40),
-          padding: EdgeInsets.zero,
-          shape: const CircleBorder(),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
+    return Tooltip(
+      message: 'Fechar',
+      child: AppButton(
+        ghost: true,
+        width: 40,
+        height: 40,
+        color: colorScheme.primary,
         onPressed: () => Navigator.of(context).maybePop(),
-        icon: const Icon(Icons.close, size: 20),
+        child: const Icon(Icons.close, size: 20),
       ),
     );
   }

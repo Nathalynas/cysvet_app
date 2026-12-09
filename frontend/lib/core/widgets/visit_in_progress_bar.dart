@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cysvet_app/core/presentation/app_scaffold_messenger.dart';
+import 'package:cysvet_app/core/widgets/app_button.dart';
 import 'package:cysvet_app/providers/visit_in_progress_provider.dart';
 
 /// Faixa global que aparece fora do formulário quando há uma visita aberta e
@@ -74,15 +75,26 @@ class VisitInProgressBar extends ConsumerWidget {
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: 'Descartar visita',
-                color: colorScheme.onPrimaryContainer,
-                onPressed: discard,
-                icon: const Icon(Icons.close),
+              Tooltip(
+                message: 'Descartar visita',
+                child: AppButton(
+                  outlined: true,
+                  width: 40,
+                  height: 40,
+                  shadow: false,
+                  color: colorScheme.onPrimaryContainer,
+                  backgroundColor: Colors.transparent,
+                  borderColor: Colors.transparent,
+                  onPressed: discard,
+                  child: const Icon(Icons.close),
+                ),
               ),
-              FilledButton(
+              const SizedBox(width: 4),
+              AppButton(
+                text: 'Voltar à visita',
+                height: 40,
+                shadow: false,
                 onPressed: () => context.go(visit.route),
-                child: const Text('Voltar à visita'),
               ),
             ],
           ),

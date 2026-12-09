@@ -6,6 +6,7 @@ import 'package:cysvet_app/core/presentation/app_scaffold_messenger.dart';
 import 'package:cysvet_app/core/widgets/rejected_sync_items_dialog.dart';
 import 'package:cysvet_app/providers/connectivity_provider.dart';
 import 'package:cysvet_app/providers/sync_provider.dart';
+import 'package:cysvet_app/core/widgets/app_button.dart';
 
 /// Faixa global do mobile com o estado da sincronização: modo offline
 /// (salvo no aparelho), pendências, sincronizando, enviado, erro e alterações
@@ -156,31 +157,38 @@ class SyncStatusBar extends ConsumerWidget {
               ),
             ),
             if (rejected != null && !sync.isSyncing)
-              IconButton(
-                tooltip: 'Fechar aviso',
-                color: view.foreground,
-                onPressed: ref
-                    .read(syncControllerProvider.notifier)
-                    .dismissRejectedNotice,
-                icon: const Icon(Icons.close),
+              Tooltip(
+                message: 'Fechar aviso',
+                child: AppButton(
+                  ghost: true,
+                  width: 40,
+                  height: 40,
+                  color: view.foreground,
+                  onPressed: ref
+                      .read(syncControllerProvider.notifier)
+                      .dismissRejectedNotice,
+                  child: const Icon(Icons.close),
+                ),
               )
             else if (!sync.isSyncing && sync.status == SyncStatusEnum.error)
-              TextButton.icon(
+              AppButton(
+                text: 'Ver',
+                ghost: true,
+                height: 40,
+                color: view.foreground,
+                icon: const Icon(Icons.list_alt),
                 onPressed: () => showRejectedSyncItemsDialog(context),
-                style: TextButton.styleFrom(foregroundColor: view.foreground),
-                icon: const Icon(Icons.list_alt, size: 18),
-                label: const Text('Ver'),
               )
             else if (!isOffline && !sync.isSyncing && pending > 0)
-              TextButton.icon(
+              AppButton(
+                text: sync.status == SyncStatusEnum.error
+                    ? 'Tentar novamente'
+                    : 'Sincronizar',
+                ghost: true,
+                height: 40,
+                color: view.foreground,
+                icon: const Icon(Icons.sync),
                 onPressed: syncNow,
-                style: TextButton.styleFrom(foregroundColor: view.foreground),
-                icon: const Icon(Icons.sync, size: 18),
-                label: Text(
-                  sync.status == SyncStatusEnum.error
-                      ? 'Tentar novamente'
-                      : 'Sincronizar',
-                ),
               ),
           ],
         ),

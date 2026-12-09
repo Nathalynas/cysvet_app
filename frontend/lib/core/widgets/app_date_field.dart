@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cysvet_app/core/utils/formatters.dart';
 import 'package:cysvet_app/core/widgets/app_text_field.dart';
+import 'package:cysvet_app/core/widgets/app_button.dart';
 
 /// Campo de data digitável, com calendário e, opcionalmente, atalho "Hoje".
 class AppDateField extends StatefulWidget {
@@ -130,10 +131,12 @@ class _AppDateFieldState extends State<AppDateField> {
             !DateUtils.isSameDay(widget.value?.toLocal(), today))
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
+            child: AppButton(
+              text: 'Usar hoje',
+              ghost: true,
+              height: 36,
+              icon: const Icon(Icons.today_outlined),
               onPressed: () => _set(today),
-              icon: const Icon(Icons.today_outlined, size: 18),
-              label: const Text('Usar hoje'),
             ),
           ),
       ],

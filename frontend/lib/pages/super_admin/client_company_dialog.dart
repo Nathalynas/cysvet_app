@@ -126,9 +126,11 @@ class _ClientCompanyDialogState extends ConsumerState<ClientCompanyDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+        AppButton(
+          text: 'Cancelar',
+          ghost: true,
+          disabled: _saving,
+          onPressed: () => Navigator.of(context).pop(),
         ),
         AppButton(text: 'Cadastrar', loading: _saving, onPressed: _submit),
       ],

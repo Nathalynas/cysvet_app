@@ -150,11 +150,12 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
           ),
           const SizedBox(height: 11),
           Center(
-            child: TextButton(
-              onPressed: isBusy
-                  ? null
-                  : () => ref.read(authControllerProvider).logout(),
-              child: const Text('Sair'),
+            child: AppButton(
+              text: 'Sair',
+              ghost: true,
+              height: 36,
+              disabled: isBusy,
+              onPressed: () => ref.read(authControllerProvider).logout(),
             ),
           ),
         ],

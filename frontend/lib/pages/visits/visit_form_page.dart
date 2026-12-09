@@ -1748,16 +1748,20 @@ class _AnimalListPaneState extends State<_AnimalListPane> {
                   ),
                 ),
                 const SizedBox(width: 4),
-                IconButton(
-                  tooltip: _numericKeyboard
+                Tooltip(
+                  message: _numericKeyboard
                       ? 'Usar teclado com letras'
                       : 'Usar teclado numérico',
-                  onPressed: () =>
-                      setState(() => _numericKeyboard = !_numericKeyboard),
-                  icon: Icon(
-                    _numericKeyboard
-                        ? Icons.abc_rounded
-                        : Icons.dialpad_rounded,
+                  child: AppButton(
+                    ghost: true,
+                    onPressed: () =>
+                        setState(() => _numericKeyboard = !_numericKeyboard),
+                    child: Icon(
+                      _numericKeyboard
+                          ? Icons.abc_rounded
+                          : Icons.dialpad_rounded,
+                      size: 24,
+                    ),
                   ),
                 ),
               ],
@@ -2529,11 +2533,13 @@ class _AnimalEditorModalContentState extends State<_AnimalEditorModalContent> {
         const SizedBox(height: 4),
         Align(
           alignment: Alignment.center,
-          child: TextButton(
+          child: AppButton(
+            text: 'Descartar mudanças deste animal',
+            ghost: true,
+            height: 40,
             onPressed: () => Navigator.of(
               context,
             ).pop(_ModalResult(_draft, discard: true)),
-            child: const Text('Descartar mudanças deste animal'),
           ),
         ),
       ],
@@ -2875,9 +2881,17 @@ class _ResumedNotice extends StatelessWidget {
               ),
             ),
           ),
-          TextButton(
+          AppButton(
+            text: 'Começar outra',
+            outlined: true,
+            height: 36,
+            shadow: false,
+            color: colorScheme.onSecondaryContainer,
+            backgroundColor: Colors.transparent,
+            borderColor: colorScheme.onSecondaryContainer.withValues(
+              alpha: 0.35,
+            ),
             onPressed: onStartOver,
-            child: const Text('Começar outra'),
           ),
         ],
       ),

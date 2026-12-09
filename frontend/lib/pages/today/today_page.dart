@@ -3,9 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cysvet_app/app/app_shell.dart';
 import 'package:cysvet_app/core/presentation/async_value_view.dart';
 import 'package:cysvet_app/core/utils/formatters.dart';
+import 'package:cysvet_app/core/widgets/app_button.dart';
+import 'package:cysvet_app/core/widgets/app_card.dart';
+import 'package:cysvet_app/core/widgets/app_text_field.dart';
 import 'package:cysvet_app/core/widgets/empty_state.dart';
+import 'package:cysvet_app/core/widgets/status_badge.dart';
 import 'package:cysvet_app/models/animal_forecast.dart';
 import 'package:cysvet_app/models/animal_summary_model.dart';
 import 'package:cysvet_app/models/today_summary.dart';
@@ -20,27 +25,64 @@ class TodayPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final farms = ref.watch(todayFarmsProvider);
-    final theme = Theme.of(context);
+    final loadedFarms = farms.maybeWhen(
+      data: (items) => items.isEmpty ? null : items,
+      orElse: () => null,
+    );
 
-    return AsyncValueView<List<TodayFarm>>(
-      value: farms,
-      onRetry: () => ref.invalidate(todayFarmsProvider),
-      isEmpty: (items) => items.isEmpty,
-      emptyMessage: 'Nenhuma propriedade ativa. Cadastre em Propriedades.',
-      builder: (items) => RefreshIndicator(
-        onRefresh: () => ref.refresh(todayFarmsProvider.future),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          children: [
-            Text('Hoje', style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 4),
-            Text(
-              'Escolha a fazenda para ver o que fazer.',
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-            for (final farm in items) _FarmTile(farm: farm),
-          ],
+    return _TodayScaffold(
+      onRefresh: () => ref.refresh(todayFarmsProvider.future),
+      header: const PageTitle(
+        title: 'Hoje',
+        subtitle: 'Escolha a fazenda para ver o que fazer.',
+      ),
+      children: [
+        if (loadedFarms == null)
+          // Carregando, erro ou nenhuma fazenda.
+          AsyncValueView<List<TodayFarm>>(
+            value: farms,
+            onRetry: () => ref.invalidate(todayFarmsProvider),
+            isEmpty: (items) => items.isEmpty,
+            emptyMessage: 'Nenhuma propriedade ativa. Cadastre em Propriedades.',
+            builder: (_) => const SizedBox.shrink(),
+          )
+        else
+          for (final farm in loadedFarms) _FarmTile(farm: farm),
+      ],
+    );
+  }
+}
+
+/// Estrutura comum das telas de Hoje: cabeçalho padrão ([PageTitle]) e o
+/// conteúdo com o mesmo espaçamento das outras telas.
+class _TodayScaffold extends StatelessWidget {
+  const _TodayScaffold({
+    required this.onRefresh,
+    required this.header,
+    required this.children,
+  });
+
+  final Future<void> Function() onRefresh;
+  final Widget header;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: onRefresh,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(child: header),
+              SliverPadding(
+                padding: PageTitle.contentPadding(context),
+                sliver: SliverList.list(children: children),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -55,6 +97,7 @@ class _FarmTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final attention = farm.summary.animalsNeedingAttention;
     final lastVisit = farm.lastVisit;
     final details = [
@@ -62,15 +105,18 @@ class _FarmTile extends StatelessWidget {
       if (lastVisit != null) 'última visita ${formatDate(lastVisit)}',
     ].join(' · ');
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => context.go('/hoje/${farm.property.id}'),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 72),
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.zero,
+      borderRadius: 18,
+      shadow: false,
+      borderColor: colorScheme.outline.withValues(alpha: 0.22),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () => context.go('/hoje/${farm.property.id}'),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.all(18),
             child: Row(
               children: [
                 Expanded(
@@ -79,18 +125,30 @@ class _FarmTile extends StatelessWidget {
                     children: [
                       Text(
                         farm.property.nome,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          color: colorScheme.onSurface,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          height: 1.1,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(details, style: theme.textTheme.bodyMedium),
+                      const SizedBox(height: 5),
+                      Text(
+                        details,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 12),
                 _AttentionBadge(count: attention),
-                const Icon(Icons.chevron_right),
+                const SizedBox(width: 4),
+                Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
               ],
             ),
           ),
@@ -107,21 +165,17 @@ class _AttentionBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final none = count == 0;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: none ? scheme.surfaceContainerHighest : scheme.tertiaryContainer,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        none ? 'em dia' : '$count atenção',
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: none ? scheme.onSurfaceVariant : scheme.onTertiaryContainer,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+    if (count == 0) {
+      return const StatusBadge(
+        label: 'Em dia',
+        type: StatusBadgeType.success,
+        icon: Icons.check_circle_outline,
+      );
+    }
+    return StatusBadge(
+      label: '$count atenção',
+      type: StatusBadgeType.warning,
+      icon: Icons.warning_amber_rounded,
     );
   }
 }
@@ -143,27 +197,44 @@ class _TodayFarmPageState extends ConsumerState<TodayFarmPage> {
   @override
   Widget build(BuildContext context) {
     final farms = ref.watch(todayFarmsProvider);
-
-    return AsyncValueView<List<TodayFarm>>(
-      value: farms,
-      onRetry: () => ref.invalidate(todayFarmsProvider),
-      builder: (items) {
-        final farm = items
-            .where((item) => item.property.id == widget.propertyId)
-            .firstOrNull;
-        if (farm == null) {
-          return const EmptyState(
-            title: 'Fazenda não encontrada',
-            message: 'Ela pode ter sido arquivada.',
-          );
-        }
-        return _buildFarm(context, farm);
-      },
+    final loadedFarms = farms.maybeWhen(
+      data: (items) => items,
+      orElse: () => null,
     );
+    final farm = loadedFarms
+        ?.where((item) => item.property.id == widget.propertyId)
+        .firstOrNull;
+
+    Future<void> refresh() => ref.refresh(todayFarmsProvider.future);
+
+    if (farm == null) {
+      return _TodayScaffold(
+        onRefresh: refresh,
+        header: const PageTitle(title: 'Fazenda', backRoute: '/hoje'),
+        children: [
+          if (loadedFarms == null)
+            AsyncValueView<List<TodayFarm>>(
+              value: farms,
+              onRetry: () => ref.invalidate(todayFarmsProvider),
+              builder: (_) => const SizedBox.shrink(),
+            )
+          else
+            const EmptyState(
+              title: 'Fazenda não encontrada',
+              message: 'Ela pode ter sido arquivada.',
+            ),
+        ],
+      );
+    }
+
+    return _buildFarm(context, farm, refresh);
   }
 
-  Widget _buildFarm(BuildContext context, TodayFarm farm) {
-    final theme = Theme.of(context);
+  Widget _buildFarm(
+    BuildContext context,
+    TodayFarm farm,
+    Future<void> Function() onRefresh,
+  ) {
     final summary = farm.summary;
     final query = _search.trim();
     final found = query.isEmpty
@@ -172,70 +243,75 @@ class _TodayFarmPageState extends ConsumerState<TodayFarmPage> {
             ..sort((a, b) => a.codigo.compareTo(b.codigo)));
     final lastVisit = farm.lastVisit;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+    return _TodayScaffold(
+      onRefresh: onRefresh,
+      header: PageTitle(
+        title: farm.property.nome,
+        subtitle: [
+          '${summary.totalAnimals} animais',
+          if (lastVisit != null) 'última visita ${formatDate(lastVisit)}',
+        ].join(' · '),
+        backRoute: '/hoje',
+        headerButton: AppButton(
+          text: 'Nova visita aqui',
+          icon: const Icon(Icons.add, size: 18),
+          onPressed: () =>
+              context.go('/visitas/nova?propriedade=${farm.property.id}'),
+        ),
+      ),
       children: [
-        Text(farm.property.nome, style: theme.textTheme.headlineSmall),
-        Text(
-          [
-            '${summary.totalAnimals} animais',
-            if (lastVisit != null) 'última visita ${formatDate(lastVisit)}',
-          ].join(' · '),
-          style: theme.textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 56,
-          child: FilledButton.icon(
-            onPressed: () =>
-                context.go('/visitas/nova?propriedade=${farm.property.id}'),
-            icon: const Icon(Icons.add),
-            label: const Text('Nova visita aqui'),
-          ),
-        ),
-        const SizedBox(height: 12),
-        TextField(
+        AppTextField(
+          label: 'Buscar brinco',
+          prefixIcon: const Icon(Icons.search),
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: const InputDecoration(
-            labelText: 'Buscar brinco',
-            prefixIcon: Icon(Icons.search),
-            border: OutlineInputBorder(),
-          ),
+          clearable: true,
           onChanged: (value) => setState(() => _search = value),
         ),
         if (query.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          if (found.isEmpty)
-            Text('Nenhum animal com o brinco "$query".')
-          else
-            for (final animal in found.take(20))
-              _AnimalRow(animal: animal, detail: _animalDetail(animal)),
+          const SizedBox(height: 12),
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            borderRadius: 18,
+            shadow: false,
+            borderColor: Theme.of(
+              context,
+            ).colorScheme.outline.withValues(alpha: 0.22),
+            child: found.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Text('Nenhum animal com o brinco "$query".'),
+                  )
+                : Column(
+                    children: [
+                      for (final animal in found.take(20))
+                        _AnimalRow(
+                          animal: animal,
+                          detail: _animalDetail(animal),
+                        ),
+                    ],
+                  ),
+          ),
         ],
-        const SizedBox(height: 20),
-        Text(
+        const SizedBox(height: 28),
+        _SectionTitle(
           summary.animalsNeedingAttention == 0
               ? 'Nenhum animal precisa de atenção agora'
               : 'Precisam de atenção (${summary.animalsNeedingAttention})',
-          style: theme.textTheme.titleMedium,
         ),
-        const SizedBox(height: 4),
         for (final kind in VisitActionKind.values)
           if (summary.byKind[kind]!.isNotEmpty)
             _ActionGroup(kind: kind, actions: summary.byKind[kind]!),
-        const SizedBox(height: 20),
-        Text(
-          'Próximos $diasProximosEventos dias',
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 28),
+        _SectionTitle('Próximos $diasProximosEventos dias'),
+        const SizedBox(height: 4),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            _CountChip(label: 'Partos', count: summary.upcomingCalvings),
-            _CountChip(label: 'Secagens', count: summary.upcomingDryOffs),
-            _CountChip(label: 'Pré-parto', count: summary.upcomingPrepartum),
+            _CountBadge(label: 'Partos', count: summary.upcomingCalvings),
+            _CountBadge(label: 'Secagens', count: summary.upcomingDryOffs),
+            _CountBadge(label: 'Pré-parto', count: summary.upcomingPrepartum),
           ],
         ),
       ],
@@ -255,6 +331,24 @@ class _TodayFarmPageState extends ConsumerState<TodayFarmPage> {
   }
 }
 
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      text,
+      style: theme.textTheme.titleMedium?.copyWith(
+        color: theme.colorScheme.onSurface,
+        fontWeight: FontWeight.w800,
+      ),
+    );
+  }
+}
+
 class _ActionGroup extends StatelessWidget {
   const _ActionGroup({required this.kind, required this.actions});
 
@@ -263,27 +357,49 @@ class _ActionGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final urgent = actions.where((action) => action.hint.urgent).length;
-    return Card(
-      margin: const EdgeInsets.only(top: 8),
-      child: ExpansionTile(
-        shape: const Border(),
-        title: Text(kind.title),
-        subtitle: urgent == 0 ? null : Text('$urgent atrasados'),
-        trailing: Text(
-          '${actions.length}',
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        children: [
-          for (final action in actions)
-            _AnimalRow(
-              animal: action.animal,
-              detail: action.hint.label,
-              urgent: action.hint.urgent,
+
+    return AppCard(
+      margin: const EdgeInsets.only(top: 10),
+      padding: EdgeInsets.zero,
+      borderRadius: 18,
+      shadow: false,
+      borderColor: colorScheme.outline.withValues(alpha: 0.22),
+      child: Material(
+        type: MaterialType.transparency,
+        child: ExpansionTile(
+          shape: const Border(),
+          collapsedShape: const Border(),
+          title: Text(
+            kind.title,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
             ),
-        ],
+          ),
+          subtitle: urgent == 0
+              ? null
+              : Text(
+                  '$urgent atrasados',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.error,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+          trailing: StatusBadge(
+            label: '${actions.length}',
+            type: urgent == 0 ? StatusBadgeType.info : StatusBadgeType.error,
+          ),
+          children: [
+            for (final action in actions)
+              _AnimalRow(
+                animal: action.animal,
+                detail: action.hint.label,
+                urgent: action.hint.urgent,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -322,21 +438,17 @@ class _AnimalRow extends StatelessWidget {
   }
 }
 
-class _CountChip extends StatelessWidget {
-  const _CountChip({required this.label, required this.count});
+class _CountBadge extends StatelessWidget {
+  const _CountBadge({required this.label, required this.count});
 
   final String label;
   final int count;
 
   @override
   Widget build(BuildContext context) {
-    return Chip(
-      label: Text(
-        '$label $count',
-        style: Theme.of(
-          context,
-        ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-      ),
+    return StatusBadge(
+      label: '$label: $count',
+      type: count == 0 ? StatusBadgeType.neutral : StatusBadgeType.info,
     );
   }
 }

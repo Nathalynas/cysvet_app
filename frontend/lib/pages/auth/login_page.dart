@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:cysvet_app/core/network/api_error.dart';
 import 'package:cysvet_app/core/presentation/app_scaffold_messenger.dart';
 import 'package:cysvet_app/core/widgets/app_button.dart';
 import 'package:cysvet_app/core/widgets/app_dialog.dart';
@@ -59,9 +58,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         return;
       }
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(describeError(error))));
+      showAppError(error);
     }
   }
 
@@ -75,12 +72,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
       Navigator.of(context).maybePop();
 
-      showAppSnackBar(
-        SnackBar(
-          content: Text(
-            'Recuperação preparada para $email. Integração de envio pendente.',
-          ),
-        ),
+      showAppInfo(
+        'Recuperação preparada para $email. Integração de envio pendente.',
       );
     }
 

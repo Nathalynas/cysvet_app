@@ -7,6 +7,7 @@ import 'package:ota_update/ota_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../config/api_config.dart';
+import 'package:cysvet_app/core/widgets/app_button.dart';
 
 /// Versao publicada em `<servidor>/app/versao.json` pelo script
 /// `deploy/oracle/publicar-apk.sh`.
@@ -298,15 +299,18 @@ class _UpdateCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   if (!required)
-                    TextButton(
-                      onPressed: downloading ? null : onLater,
-                      child: const Text('Agora não'),
+                    AppButton(
+                      text: 'Agora não',
+                      ghost: true,
+                      disabled: downloading,
+                      onPressed: onLater,
                     ),
                   const SizedBox(width: 8),
-                  FilledButton.icon(
-                    onPressed: downloading ? null : onUpdate,
+                  AppButton(
+                    text: 'Atualizar',
                     icon: const Icon(Icons.download),
-                    label: const Text('Atualizar'),
+                    disabled: downloading,
+                    onPressed: onUpdate,
                   ),
                 ],
               ),

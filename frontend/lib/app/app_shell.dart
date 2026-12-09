@@ -391,20 +391,26 @@ class _HeaderNavigationButton extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     if (backRoute != null) {
-      return IconButton(
-        tooltip: 'Voltar',
-        icon: const Icon(Icons.arrow_back),
-        color: colorScheme.primary,
-        onPressed: () => context.go(backRoute!),
+      return Tooltip(
+        message: 'Voltar',
+        child: AppButton(
+          ghost: true,
+          color: colorScheme.primary,
+          onPressed: () => context.go(backRoute!),
+          child: const Icon(Icons.arrow_back),
+        ),
       );
     }
 
     if (showMenuButton) {
-      return IconButton(
-        tooltip: 'Abrir menu',
-        icon: const Icon(Icons.menu),
-        color: colorScheme.primary,
-        onPressed: onMenuPressed,
+      return Tooltip(
+        message: 'Abrir menu',
+        child: AppButton(
+          ghost: true,
+          color: colorScheme.primary,
+          onPressed: onMenuPressed,
+          child: const Icon(Icons.menu),
+        ),
       );
     }
 

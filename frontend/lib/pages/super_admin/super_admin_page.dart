@@ -73,16 +73,15 @@ class _SuperAdminPageState extends ConsumerState<SuperAdminPage> {
           'Os dados não são apagados.',
         ),
         actions: [
-          TextButton(
+          AppButton(
+            text: 'Cancelar',
+            ghost: true,
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
           ),
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
+          AppButton(
+            text: 'Desativar',
+            color: Theme.of(context).colorScheme.error,
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Desativar'),
           ),
         ],
       ),
@@ -148,11 +147,13 @@ class _SuperAdminPageState extends ConsumerState<SuperAdminPage> {
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
         ),
         actions: [
-          TextButton.icon(
-            style: TextButton.styleFrom(foregroundColor: Colors.white),
+          AppButton(
+            text: 'Sair',
+            ghost: true,
+            height: 40,
+            color: Colors.white,
+            icon: const Icon(Icons.logout),
             onPressed: _logout,
-            icon: const Icon(Icons.logout, size: 18, color: Colors.white),
-            label: const Text('Sair'),
           ),
           const SizedBox(width: 8),
         ],

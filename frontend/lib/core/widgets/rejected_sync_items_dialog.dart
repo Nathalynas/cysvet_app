@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cysvet_app/core/widgets/app_dialog.dart';
 import 'package:cysvet_app/models/sync_models.dart';
 import 'package:cysvet_app/providers/sync_provider.dart';
+import 'package:cysvet_app/core/widgets/app_button.dart';
 
 /// Lista o que o servidor recusou, com o motivo, e deixa o usuário decidir:
 /// tentar de novo ou descartar (a visita volta a ser rascunho no aparelho).
@@ -88,21 +89,17 @@ class _RejectedSyncItemsState extends ConsumerState<_RejectedSyncItems> {
                       Wrap(
                         spacing: 8,
                         children: [
-                          OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                            ),
+                          AppButton(
+                            text: 'Tentar de novo',
+                            outlined: true,
                             onPressed: () =>
                                 _act(() => controller.retryRejected(item)),
-                            child: const Text('Tentar de novo'),
                           ),
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                            ),
+                          AppButton(
+                            text: 'Descartar do envio',
+                            ghost: true,
                             onPressed: () =>
                                 _act(() => controller.discardRejected(item)),
-                            child: const Text('Descartar do envio'),
                           ),
                         ],
                       ),

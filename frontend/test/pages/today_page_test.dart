@@ -61,7 +61,7 @@ void main() {
 
     expect(find.text('Sítio Boa Vista'), findsOneWidget);
     expect(find.text('1 atenção'), findsOneWidget);
-    expect(find.text('em dia'), findsOneWidget);
+    expect(find.text('Em dia'), findsOneWidget);
   });
 
   testWidgets('a fazenda mostra os grupos, a busca e a nova visita', (

@@ -48,20 +48,12 @@ class _ReproductiveStatusPickerState
 
     Widget option(AnimalReproductiveStatus status, {double height = 52}) {
       final selected = current == status;
-      final child = Text(status.label, overflow: TextOverflow.ellipsis);
-      return SizedBox(
+      return AppButton(
+        text: status.label,
+        icon: Icon(status.icon),
+        outlined: !selected,
         height: height,
-        child: selected
-            ? FilledButton.icon(
-                onPressed: () => widget.onChanged(status.apiValue),
-                icon: Icon(status.icon),
-                label: child,
-              )
-            : OutlinedButton.icon(
-                onPressed: () => widget.onChanged(status.apiValue),
-                icon: Icon(status.icon),
-                label: child,
-              ),
+        onPressed: () => widget.onChanged(status.apiValue),
       );
     }
 
@@ -79,11 +71,15 @@ class _ReproductiveStatusPickerState
                 ),
               ),
             ),
-            IconButton(
-              tooltip: 'Escolher atalhos',
-              visualDensity: VisualDensity.compact,
-              onPressed: () => _ShortcutsEditor.show(context, shortcuts),
-              icon: const Icon(Icons.tune_rounded, size: 20),
+            Tooltip(
+              message: 'Escolher atalhos',
+              child: AppButton(
+                ghost: true,
+                width: 40,
+                height: 40,
+                onPressed: () => _ShortcutsEditor.show(context, shortcuts),
+                child: const Icon(Icons.tune_rounded, size: 20),
+              ),
             ),
           ],
         ),
@@ -108,19 +104,15 @@ class _ReproductiveStatusPickerState
           const SizedBox(height: 4),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: currentIsOther
-                  ? null
-                  : () => setState(() => _showOthers = !_showOthers),
-              icon: Icon(
-                showOthers ? Icons.expand_less : Icons.expand_more,
-                size: 20,
-              ),
-              label: Text(
-                showOthers
-                    ? 'Outras situações'
-                    : 'Outras situações (${others.length})',
-              ),
+            child: AppButton(
+              text: showOthers
+                  ? 'Outras situações'
+                  : 'Outras situações (${others.length})',
+              ghost: true,
+              height: 40,
+              icon: Icon(showOthers ? Icons.expand_less : Icons.expand_more),
+              disabled: currentIsOther,
+              onPressed: () => setState(() => _showOthers = !_showOthers),
             ),
           ),
           if (showOthers)
@@ -130,13 +122,12 @@ class _ReproductiveStatusPickerState
               children: [
                 for (final status in others) option(status, height: 40),
                 if (current != null)
-                  SizedBox(
+                  AppButton(
+                    text: 'Não informado',
+                    ghost: true,
                     height: 40,
-                    child: TextButton.icon(
-                      onPressed: () => widget.onChanged(null),
-                      icon: const Icon(Icons.backspace_outlined, size: 18),
-                      label: const Text('Não informado'),
-                    ),
+                    icon: const Icon(Icons.backspace_outlined),
+                    onPressed: () => widget.onChanged(null),
                   ),
               ],
             ),

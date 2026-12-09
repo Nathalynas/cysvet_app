@@ -487,10 +487,16 @@ class _VisitCard extends StatelessWidget {
             Row(
               children: [
                 if (onEdit != null) ...[
-                  IconButton.outlined(
-                    tooltip: 'Editar visita',
-                    onPressed: onEdit,
-                    icon: const Icon(Icons.edit_outlined, size: 20),
+                  Tooltip(
+                    message: 'Editar visita',
+                    child: AppButton(
+                      outlined: true,
+                      width: 46,
+                      height: 46,
+                      borderRadius: 10,
+                      onPressed: onEdit,
+                      child: const Icon(Icons.edit_outlined, size: 20),
+                    ),
                   ),
                   const SizedBox(width: 8),
                 ],
@@ -616,10 +622,16 @@ class _VisitInProgressCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              IconButton.outlined(
-                tooltip: 'Descartar visita em andamento',
-                onPressed: onDiscard,
-                icon: const Icon(Icons.delete_outline, size: 20),
+              Tooltip(
+                message: 'Descartar visita em andamento',
+                child: AppButton(
+                  outlined: true,
+                  width: 46,
+                  height: 46,
+                  borderRadius: 10,
+                  onPressed: onDiscard,
+                  child: const Icon(Icons.delete_outline, size: 20),
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(

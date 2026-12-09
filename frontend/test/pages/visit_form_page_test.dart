@@ -281,7 +281,7 @@ void main() {
 
     expect(find.text('Continuando a visita que ficou aberta.'), findsOneWidget);
     expect(find.text('1 com coleta'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Prenha'), findsOneWidget);
+    expect(find.widgetWithText(ElevatedButton, 'Prenha'), findsOneWidget);
 
     await tester.tap(find.text('Finalizar visita'));
     await tester.pumpAndSettle();

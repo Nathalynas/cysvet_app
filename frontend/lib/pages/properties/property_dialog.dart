@@ -14,6 +14,7 @@ import 'package:cysvet_app/providers/properties_provider.dart';
 import 'package:cysvet_app/models/ibge_municipio_model.dart';
 import 'package:cysvet_app/models/ibge_uf_model.dart';
 import 'package:cysvet_app/models/property_summary_model.dart';
+import 'package:cysvet_app/core/widgets/app_button.dart';
 
 class PropertyDialog extends StatelessWidget {
   const PropertyDialog({super.key, this.property, this.fromDetails = false});
@@ -381,10 +382,12 @@ class _LoadError extends StatelessWidget {
             ),
           ),
         ),
-        TextButton.icon(
+        AppButton(
+          text: 'Tentar novamente',
+          ghost: true,
+          height: 36,
+          icon: const Icon(Icons.refresh),
           onPressed: onRetry,
-          icon: const Icon(Icons.refresh, size: 18),
-          label: const Text('Tentar novamente'),
         ),
       ],
     );
