@@ -3,9 +3,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import 'package:cysvet_app/app/app_shell.dart';
+import 'package:cysvet_app/app/theme.dart';
 import 'package:cysvet_app/core/constants/app_constants.dart';
 import 'package:cysvet_app/core/presentation/app_scaffold_messenger.dart';
 import 'package:cysvet_app/core/presentation/async_value_view.dart';
@@ -20,6 +23,8 @@ import 'package:cysvet_app/models/property_summary_model.dart';
 import 'package:cysvet_app/providers/visits_provider.dart';
 import 'package:cysvet_app/api/visits_api.dart';
 import 'package:cysvet_app/models/visit_summary_model.dart';
+
+part 'visit_report_pdf.dart';
 
 final visitReportDataProvider =
     FutureProvider.family<VisitReportRouteData, int>((ref, visitId) async {
@@ -208,8 +213,9 @@ class _ReportPageContent extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: _ReportPdfActions(
-                      visit: data.visit,
-                      propertyName: data.propertyName,
+                      data: data,
+                      companyName: companyName,
+                      currentUserName: currentUserName,
                     ),
                   ),
                 ),
@@ -470,10 +476,15 @@ class VisitReportCard extends StatelessWidget {
 }
 
 class _ReportPdfActions extends ConsumerStatefulWidget {
-  const _ReportPdfActions({required this.visit, required this.propertyName});
+  const _ReportPdfActions({
+    required this.data,
+    required this.companyName,
+    required this.currentUserName,
+  });
 
-  final VisitSummaryModel visit;
-  final String propertyName;
+  final VisitReportRouteData data;
+  final String? companyName;
+  final String? currentUserName;
 
   @override
   ConsumerState<_ReportPdfActions> createState() => _ReportPdfActionsState();
@@ -484,12 +495,9 @@ class _ReportPdfActionsState extends ConsumerState<_ReportPdfActions> {
 
   @override
   Widget build(BuildContext context) {
-    final controllerBusy = ref.watch(visitsReportBusyProvider);
-    final canUsePdf = widget.visit.id > 0;
-    final isBusy = _runningAction != null || controllerBusy;
-    final unavailableMessage = canUsePdf
-        ? null
-        : 'PDF disponível após sincronizar a visita.';
+    // O PDF é gerado no aparelho, com os mesmos dados da tela: funciona
+    // também para visitas ainda não sincronizadas.
+    final isBusy = _runningAction != null;
 
     return Align(
       alignment: Alignment.centerLeft,
@@ -497,7 +505,7 @@ class _ReportPdfActionsState extends ConsumerState<_ReportPdfActions> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Tooltip(
-            message: unavailableMessage ?? 'Compartilhar relatório em PDF',
+            message: 'Compartilhar relatório em PDF',
             child: AppButton(
               text: 'Compartilhar',
               outlined: true,
@@ -511,16 +519,14 @@ class _ReportPdfActionsState extends ConsumerState<_ReportPdfActions> {
                 context,
               ).colorScheme.outline.withValues(alpha: 0.75),
               loading: _runningAction == _ReportPdfAction.share,
-              disabled: !canUsePdf || isBusy,
+              disabled: isBusy,
               icon: const Icon(Icons.share_outlined, size: 18),
-              onPressed: canUsePdf && !isBusy
-                  ? () => _runPdfAction(_ReportPdfAction.share)
-                  : null,
+              onPressed: () => _runPdfAction(_ReportPdfAction.share),
             ),
           ),
           const SizedBox(width: 12),
           Tooltip(
-            message: unavailableMessage ?? 'Exportar relatório em PDF',
+            message: 'Exportar relatório em PDF',
             child: AppButton(
               text: 'Exportar PDF',
               height: 40,
@@ -529,11 +535,9 @@ class _ReportPdfActionsState extends ConsumerState<_ReportPdfActions> {
               fontWeight: FontWeight.w700,
               color: Theme.of(context).colorScheme.primary,
               loading: _runningAction == _ReportPdfAction.download,
-              disabled: !canUsePdf || isBusy,
+              disabled: isBusy,
               icon: const Icon(Icons.file_download_outlined, size: 18),
-              onPressed: canUsePdf && !isBusy
-                  ? () => _runPdfAction(_ReportPdfAction.download)
-                  : null,
+              onPressed: () => _runPdfAction(_ReportPdfAction.download),
             ),
           ),
         ],
@@ -542,22 +546,25 @@ class _ReportPdfActionsState extends ConsumerState<_ReportPdfActions> {
   }
 
   Future<void> _runPdfAction(_ReportPdfAction action) async {
-    if (_runningAction != null || widget.visit.id <= 0) return;
+    if (_runningAction != null) return;
 
     setState(() => _runningAction = action);
 
     try {
-      final bytes = await ref
-          .read(visitsControllerProvider)
-          .downloadReportPdf(widget.visit.id);
-      final fileName = _reportFileName(widget.visit);
+      final data = widget.data;
+      final bytes = await buildVisitReportPdf(
+        data,
+        companyName: widget.companyName,
+        currentUserName: widget.currentUserName,
+      );
+      final fileName = _reportFileName(data.visit);
 
       if (action == _ReportPdfAction.share) {
         await Printing.sharePdf(
           bytes: bytes,
           filename: fileName,
           subject: 'Relatório Técnico de Visita',
-          body: 'Relatório técnico da visita em ${widget.propertyName}.',
+          body: 'Relatório técnico da visita em ${data.propertyName}.',
         );
       } else {
         await Printing.layoutPdf(name: fileName, onLayout: (_) async => bytes);

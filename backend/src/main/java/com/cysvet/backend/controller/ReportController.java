@@ -55,26 +55,6 @@ public class ReportController {
                 .body(file);
     }
 
-    @GetMapping("/visit/{visitId}/pdf")
-    @Operation(summary = "Exporta relatorio de visita em PDF")
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Arquivo PDF gerado com sucesso",
-                    content = @Content(mediaType = MediaType.APPLICATION_PDF_VALUE, schema = @Schema(type = "string", format = "binary"))
-            ),
-            @ApiResponse(responseCode = "401", description = "Nao autorizado"),
-            @ApiResponse(responseCode = "404", description = "Visita nao encontrada"),
-            @ApiResponse(responseCode = "500", description = "Erro interno no servidor")
-    })
-    public ResponseEntity<byte[]> exportVisitPdf(@PathVariable("visitId") Long visitId) {
-        byte[] file = reportService.generateVisitPdf(visitId);
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=relatorio-visita.pdf")
-                .contentType(MediaType.APPLICATION_PDF)
-                .body(file);
-    }
-
     @GetMapping("/property/{idPropriedade}/xlsx")
     @Operation(summary = "Exporta relatorio tecnico da propriedade em Excel")
     @ApiResponses(value = {

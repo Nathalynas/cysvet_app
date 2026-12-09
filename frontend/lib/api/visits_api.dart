@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:dio/dio.dart';
 
 import 'package:cysvet_app/api/api_response.dart';
@@ -50,18 +48,6 @@ class VisitsRepository {
     );
 
     return toModel(apiMap(response.data));
-  }
-
-  Future<Uint8List> downloadReportPdf(int visitId) async {
-    final response = await _dio.get<List<int>>(
-      '/api/reports/visit/$visitId/pdf',
-      options: Options(
-        responseType: ResponseType.bytes,
-        headers: const {'Accept': 'application/pdf'},
-      ),
-    );
-
-    return Uint8List.fromList(response.data ?? const []);
   }
 
   /// Converte `VisitaResponse` (REST ou pull de sync) no model da visita.

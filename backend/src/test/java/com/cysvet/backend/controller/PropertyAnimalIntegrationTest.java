@@ -600,14 +600,6 @@ class PropertyAnimalIntegrationTest {
                 .andExpect(jsonPath("$.visitas[0].animais[0].animalId").value(animalId))
                 .andExpect(jsonPath("$.visitas[0].animais[0].previsaoSecagem").value("2026-10-31"));
 
-        MvcResult report = mockMvc.perform(get("/api/reports/visit/{visitId}/pdf", visitId)
-                        .header("Authorization", auth.authorization())
-                        .header("empresaid", auth.tenantId()))
-                .andExpect(status().isOk())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_PDF))
-                .andReturn();
-
-        assertTrue(report.getResponse().getContentAsByteArray().length > 1000);
     }
 
     private JsonNode createProperty(AuthContext auth, String payload) throws Exception {

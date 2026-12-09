@@ -87,7 +87,6 @@ class TenantIsolationByIdIntegrationTest {
         expectNotFound(get("/api/animals/" + animalA + "/history"));
         expectNotFound(get("/api/reports/property/" + propertyA + "/pdf"));
         expectNotFound(get("/api/reports/property/" + propertyA + "/xlsx"));
-        expectNotFound(get("/api/reports/visit/" + visitA + "/pdf"));
         expectNotFound(get("/api/reports/visit/" + visitA + "/xlsx"));
     }
 

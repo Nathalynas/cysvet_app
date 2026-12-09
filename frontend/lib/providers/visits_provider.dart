@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,11 +21,6 @@ import 'package:cysvet_app/models/visit_summary_model.dart';
 final visitsBusyProvider = NotifierProvider<VisitsBusyNotifier, bool>(
   VisitsBusyNotifier.new,
 );
-
-final visitsReportBusyProvider =
-    NotifierProvider<VisitsReportBusyNotifier, bool>(
-      VisitsReportBusyNotifier.new,
-    );
 
 final visitsControllerProvider = Provider<VisitsController>((ref) {
   return VisitsController(ref);
@@ -304,16 +298,6 @@ class VisitsController {
     _ref.invalidate(animalsProvider);
   }
 
-  Future<Uint8List> downloadReportPdf(int visitId) async {
-    _ref.read(visitsReportBusyProvider.notifier).setBusy(true);
-    try {
-      return await _ref
-          .read(visitsRepositoryProvider)
-          .downloadReportPdf(visitId);
-    } finally {
-      _ref.read(visitsReportBusyProvider.notifier).setBusy(false);
-    }
-  }
 }
 
 class LocalVisitsNotifier extends Notifier<Map<int, VisitSummaryModel>> {
@@ -351,13 +335,6 @@ class SavedVisitNotifier extends Notifier<VisitSummaryModel?> {
 }
 
 class VisitsBusyNotifier extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  void setBusy(bool value) => state = value;
-}
-
-class VisitsReportBusyNotifier extends Notifier<bool> {
   @override
   bool build() => false;
 

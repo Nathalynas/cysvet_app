@@ -58,25 +58,28 @@ class AppTheme {
     return brightness == Brightness.dark ? primaryDarkColor : primary2Color;
   }
 
-  static ThemeData get lightTheme => _buildTheme(
-    palette: const _AppPalette(
-      brightness: Brightness.light,
-      primary: primary1Color,
-      onPrimary: Colors.white,
-      secondary: secondaryColor,
-      onSecondary: primary1Color,
-      tertiary: tertiaryColor,
-      neutral: neutralColor,
-      background: backgroundColor,
-      card: cardColor,
-      text: textColor,
-      bodyText: bodyTextColor,
-      mutedText: mutedTextColor,
-      border: borderColor,
-      danger: dangerColor,
-      onDanger: Colors.white,
-      shadow: Color(0x33000000),
-    ),
+  static ThemeData get lightTheme => _buildTheme(palette: _lightPalette);
+
+  /// Cores do tema claro, sem montar o tema (e sem carregar fontes).
+  static ColorScheme get lightColorScheme => _buildColorScheme(_lightPalette);
+
+  static const _lightPalette = _AppPalette(
+    brightness: Brightness.light,
+    primary: primary1Color,
+    onPrimary: Colors.white,
+    secondary: secondaryColor,
+    onSecondary: primary1Color,
+    tertiary: tertiaryColor,
+    neutral: neutralColor,
+    background: backgroundColor,
+    card: cardColor,
+    text: textColor,
+    bodyText: bodyTextColor,
+    mutedText: mutedTextColor,
+    border: borderColor,
+    danger: dangerColor,
+    onDanger: Colors.white,
+    shadow: Color(0x33000000),
   );
 
   static ThemeData get darkTheme => _buildTheme(
@@ -100,26 +103,29 @@ class AppTheme {
     ),
   );
 
+  static ColorScheme _buildColorScheme(_AppPalette palette) {
+    return ColorScheme.fromSeed(
+      seedColor: palette.primary,
+      brightness: palette.brightness,
+      primary: palette.primary,
+      secondary: palette.secondary,
+      tertiary: palette.tertiary,
+      surface: palette.card,
+      error: palette.danger,
+    ).copyWith(
+      onPrimary: palette.onPrimary,
+      onSecondary: palette.onSecondary,
+      onTertiary: palette.text,
+      onSurface: palette.text,
+      onError: palette.onDanger,
+      outline: palette.border,
+      surfaceContainerHighest: palette.neutral,
+      surfaceTint: Colors.transparent,
+    );
+  }
+
   static ThemeData _buildTheme({required _AppPalette palette}) {
-    final colorScheme =
-        ColorScheme.fromSeed(
-          seedColor: palette.primary,
-          brightness: palette.brightness,
-          primary: palette.primary,
-          secondary: palette.secondary,
-          tertiary: palette.tertiary,
-          surface: palette.card,
-          error: palette.danger,
-        ).copyWith(
-          onPrimary: palette.onPrimary,
-          onSecondary: palette.onSecondary,
-          onTertiary: palette.text,
-          onSurface: palette.text,
-          onError: palette.onDanger,
-          outline: palette.border,
-          surfaceContainerHighest: palette.neutral,
-          surfaceTint: Colors.transparent,
-        );
+    final colorScheme = _buildColorScheme(palette);
 
     final baseTextTheme = GoogleFonts.interTextTheme(
       palette.brightness == Brightness.dark
